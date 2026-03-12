@@ -10,16 +10,38 @@ Rectangle {
     color: config.stringValue("BackgroundColor") || "#101418"
 
     readonly property string accentColor: config.stringValue("AccentColor") || "#d7c3a3"
-    readonly property string panelColor: config.stringValue("PanelColor") || "#1a2229"
+    readonly property string panelColor: config.stringValue("PanelColor") || "#14181c"
     readonly property string textColor: config.stringValue("TextColor") || "#f5f1e8"
     readonly property string backgroundPath: config.stringValue("Background")
+    readonly property color mutedTextColor: "#c3aa7a"
+    readonly property color hairlineColor: Qt.rgba(0.84, 0.68, 0.39, 0.28)
+    readonly property color fieldColor: "#0b1014"
+    readonly property color fieldBorderColor: Qt.rgba(0.84, 0.68, 0.39, 0.34)
+    readonly property color focusBorderColor: accentColor
+    readonly property color buttonTextColor: "#16110c"
+    readonly property color shadowColor: Qt.rgba(0, 0, 0, 0.36)
 
     function login() {
-        sddm.login(userCombo.currentText || "", passwordField.text, sessionModel.lastIndex)
+        sddm.login(userCombo.currentValue || "", passwordField.text, sessionModel.lastIndex)
     }
 
     function paletteColor(value, fallback) {
         return value !== "" ? value : fallback
+    }
+
+    function displayUserName(realName, userName) {
+        if (realName && realName.length > 0) {
+            return realName
+        }
+        if (!userName || userName.length === 0) {
+            return ""
+        }
+        return userName.charAt(0).toUpperCase() + userName.slice(1)
+    }
+
+    FontLoader {
+        id: rygaFont
+        source: "assets/fonts/RygaRegular.ttf"
     }
 
     Image {
@@ -31,49 +53,370 @@ Rectangle {
 
     Rectangle {
         anchors.fill: parent
-        color: "#000000"
-        opacity: root.backgroundPath !== "" ? 0.35 : 0.0
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#041015" }
+            GradientStop { position: 0.38; color: "#0b1a21" }
+            GradientStop { position: 0.7; color: "#101317" }
+            GradientStop { position: 1.0; color: "#040506" }
+        }
+        opacity: root.backgroundPath !== "" ? 0.72 : 1.0
+    }
+
+    Rectangle {
+        width: 980
+        height: 980
+        radius: width / 2
+        anchors.centerIn: parent
+        color: "transparent"
+        border.width: 6
+        border.color: Qt.rgba(0.84, 0.68, 0.39, 0.04)
+    }
+
+    Rectangle {
+        width: 820
+        height: 820
+        radius: width / 2
+        anchors.centerIn: parent
+        color: "transparent"
+        border.width: 5
+        border.color: Qt.rgba(0.84, 0.68, 0.39, 0.10)
+    }
+
+    Rectangle {
+        width: 710
+        height: 710
+        radius: width / 2
+        anchors.centerIn: parent
+        color: "transparent"
+        border.width: 6
+        border.color: Qt.rgba(0.84, 0.68, 0.39, 0.05)
+    }
+
+    Rectangle {
+        width: 620
+        height: 620
+        radius: width / 2
+        anchors.centerIn: parent
+        color: "transparent"
+        border.width: 5
+        border.color: Qt.rgba(0.84, 0.68, 0.39, 0.06)
+    }
+
+    Rectangle {
+        width: 520
+        height: 520
+        radius: width / 2
+        anchors.centerIn: parent
+        color: "transparent"
+        border.width: 4
+        border.color: Qt.rgba(0.84, 0.68, 0.39, 0.04)
+    }
+
+    Repeater {
+        model: [
+            { offset: 130, top: 78, bottom: 250, width: 2, alpha: 0.18 },
+            { offset: 155, top: 92, bottom: 264, width: 1, alpha: 0.17 },
+            { offset: 180, top: 108, bottom: 278, width: 1, alpha: 0.165 },
+            { offset: 205, top: 124, bottom: 294, width: 1, alpha: 0.16 },
+            { offset: 230, top: 140, bottom: 310, width: 2, alpha: 0.155 },
+            { offset: 255, top: 118, bottom: 292, width: 1, alpha: 0.15 },
+            { offset: 280, top: 96, bottom: 274, width: 1, alpha: 0.145 },
+            { offset: 305, top: 74, bottom: 256, width: 1, alpha: 0.14 },
+            { offset: 330, top: 88, bottom: 290, width: 2, alpha: 0.135 },
+            { offset: 355, top: 104, bottom: 308, width: 1, alpha: 0.13 },
+            { offset: 380, top: 120, bottom: 326, width: 1, alpha: 0.125 },
+            { offset: 405, top: 136, bottom: 344, width: 1, alpha: 0.12 },
+            { offset: 430, top: 152, bottom: 362, width: 2, alpha: 0.115 },
+            { offset: 455, top: 170, bottom: 382, width: 1, alpha: 0.11 },
+            { offset: 480, top: 188, bottom: 402, width: 1, alpha: 0.105 },
+            { offset: 505, top: 206, bottom: 424, width: 1, alpha: 0.10 },
+            { offset: 530, top: 184, bottom: 404, width: 2, alpha: 0.098 },
+            { offset: 555, top: 164, bottom: 388, width: 1, alpha: 0.096 },
+            { offset: 580, top: 146, bottom: 372, width: 1, alpha: 0.094 },
+            { offset: 605, top: 128, bottom: 358, width: 1, alpha: 0.092 },
+            { offset: 630, top: 142, bottom: 392, width: 1, alpha: 0.09 },
+            { offset: 655, top: 158, bottom: 410, width: 1, alpha: 0.088 },
+            { offset: 680, top: 174, bottom: 430, width: 1, alpha: 0.086 },
+            { offset: 705, top: 190, bottom: 452, width: 1, alpha: 0.084 },
+            { offset: 730, top: 208, bottom: 474, width: 1, alpha: 0.082 },
+            { offset: 755, top: 228, bottom: 500, width: 1, alpha: 0.08 },
+            { offset: 780, top: 248, bottom: 526, width: 1, alpha: 0.078 },
+            { offset: 805, top: 270, bottom: 554, width: 1, alpha: 0.076 },
+            { offset: 830, top: 292, bottom: 582, width: 1, alpha: 0.074 },
+            { offset: 855, top: 316, bottom: 612, width: 1, alpha: 0.072 },
+            { offset: 880, top: 340, bottom: 642, width: 1, alpha: 0.07 },
+            { offset: 905, top: 366, bottom: 674, width: 1, alpha: 0.068 },
+            { offset: 930, top: 394, bottom: 708, width: 1, alpha: 0.066 },
+            { offset: 955, top: 424, bottom: 744, width: 1, alpha: 0.064 }
+        ]
+
+        delegate: Item {
+            width: root.width
+            height: root.height
+
+            Rectangle {
+                width: modelData.width
+                height: root.height - modelData.top - modelData.bottom
+                x: root.width / 2 - modelData.offset
+                y: modelData.top + 140
+                color: Qt.rgba(0.84, 0.68, 0.39, modelData.alpha)
+            }
+
+            Rectangle {
+                width: modelData.width
+                height: root.height - modelData.top - modelData.bottom
+                x: root.width / 2 + modelData.offset - modelData.width
+                y: modelData.top + 140
+                color: Qt.rgba(0.84, 0.68, 0.39, modelData.alpha)
+            }
+        }
     }
 
     Rectangle {
         id: loginCard
-        width: 420
+        width: 520
         implicitHeight: cardLayout.implicitHeight + 56
         height: implicitHeight
-        radius: 20
+        radius: 8
         color: root.paletteColor(root.panelColor, "#1a2229")
-        opacity: 0.95
+        opacity: 0.98
         anchors.centerIn: parent
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        anchors.verticalCenterOffset: 20
+        border.color: root.hairlineColor
         border.width: 1
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 12
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(0.84, 0.68, 0.39, 0.20)
+            radius: 4
+        }
+
+        Item {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: -42
+            width: parent.width - 150
+            height: 54
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                width: parent.width
+                height: 1
+                color: Qt.rgba(0.84, 0.68, 0.39, 0.26)
+            }
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                width: 84
+                height: 1
+                color: root.accentColor
+            }
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                anchors.topMargin: 8
+                width: 16
+                height: 16
+                rotation: 45
+                color: root.accentColor
+            }
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                anchors.topMargin: 28
+                width: 1
+                height: 26
+                color: Qt.rgba(0.84, 0.68, 0.39, 0.30)
+            }
+        }
+
+        Item {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: -42
+            width: parent.width - 150
+            height: 54
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: Qt.rgba(0.84, 0.68, 0.39, 0.26)
+            }
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                width: 84
+                height: 1
+                color: root.accentColor
+            }
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 8
+                width: 16
+                height: 16
+                rotation: 45
+                color: root.accentColor
+            }
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 28
+                width: 1
+                height: 26
+                color: Qt.rgba(0.84, 0.68, 0.39, 0.30)
+            }
+        }
 
         ColumnLayout {
             id: cardLayout
             anchors.fill: parent
-            anchors.margins: 28
-            spacing: 16
+            anchors.margins: 34
+            spacing: 18
 
             Label {
                 Layout.fillWidth: true
                 text: "Moriarty"
                 color: root.paletteColor(root.textColor, "#f5f1e8")
-                font.pixelSize: 30
+                font.family: rygaFont.name
+                font.pixelSize: 82
+                font.letterSpacing: 1.8
                 horizontalAlignment: Text.AlignHCenter
             }
 
             Label {
                 Layout.fillWidth: true
-                text: "SDDM login"
-                color: Qt.rgba(1, 1, 1, 0.6)
+                text: "GRAND LOGIN"
+                color: root.mutedTextColor
+                font.pixelSize: 12
+                font.bold: true
+                font.letterSpacing: 3
                 horizontalAlignment: Text.AlignHCenter
+            }
+
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: 22
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    width: parent.width / 2 - 70
+                    height: 1
+                    color: Qt.rgba(0.84, 0.68, 0.39, 0.28)
+                }
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 12
+                    height: 12
+                    rotation: 45
+                    color: root.accentColor
+                }
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
+                    width: parent.width / 2 - 70
+                    height: 1
+                    color: Qt.rgba(0.84, 0.68, 0.39, 0.28)
+                }
             }
 
             ComboBox {
                 id: userCombo
                 Layout.fillWidth: true
                 model: userModel
-                textRole: "name"
+                textRole: "realName"
+                valueRole: "name"
                 currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
+                displayText: currentIndex >= 0
+                    ? root.displayUserName(currentText, currentValue)
+                    : ""
+
+                delegate: ItemDelegate {
+                    width: userCombo.width
+                    highlighted: userCombo.highlightedIndex === index
+                    contentItem: Text {
+                        text: root.displayUserName(model.realName, model.name)
+                        color: root.paletteColor(root.textColor, "#f5f1e8")
+                        font.family: rygaFont.name
+                        font.pixelSize: 52
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 4
+                        color: parent.highlighted ? Qt.rgba(0.84, 0.68, 0.39, 0.12) : "transparent"
+                    }
+                }
+
+                contentItem: Text {
+                    leftPadding: 16
+                    rightPadding: 44
+                    text: userCombo.displayText
+                    color: root.paletteColor(root.textColor, "#f5f1e8")
+                    font.family: rygaFont.name
+                    font.pixelSize: 64
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                indicator: Canvas {
+                    x: userCombo.width - width - 16
+                    y: userCombo.topPadding + (userCombo.availableHeight - height) / 2
+                    width: 12
+                    height: 8
+                    contextType: "2d"
+
+                    onPaint: {
+                        context.reset()
+                        context.moveTo(0, 0)
+                        context.lineTo(width, 0)
+                        context.lineTo(width / 2, height)
+                        context.closePath()
+                        context.fillStyle = root.accentColor
+                        context.fill()
+                    }
+                }
+
+                background: Rectangle {
+                    radius: 4
+                    color: root.fieldColor
+                    border.width: userCombo.activeFocus ? 2 : 1
+                    border.color: userCombo.activeFocus ? root.focusBorderColor : root.fieldBorderColor
+                }
+
+                implicitHeight: 96
+
+                popup: Popup {
+                    y: userCombo.height + 8
+                    width: userCombo.width
+                    padding: 8
+                    implicitHeight: contentItem.implicitHeight + 16
+                    background: Rectangle {
+                        radius: 4
+                        color: "#11161a"
+                        border.width: 1
+                        border.color: root.fieldBorderColor
+                    }
+                    contentItem: ListView {
+                        clip: true
+                        implicitHeight: contentHeight
+                        model: userCombo.popup.visible ? userCombo.delegateModel : null
+                        currentIndex: userCombo.highlightedIndex
+                    }
+                }
             }
 
             TextField {
@@ -84,14 +427,20 @@ Rectangle {
                 color: root.paletteColor(root.textColor, "#f5f1e8")
                 selectByMouse: true
                 focus: true
+                font.pixelSize: 15
+                leftPadding: 16
+                rightPadding: 16
+                topPadding: 14
+                bottomPadding: 14
+                placeholderTextColor: root.mutedTextColor
                 onAccepted: root.login()
-            }
 
-            Button {
-                Layout.fillWidth: true
-                Layout.topMargin: 4
-                text: "Log In"
-                onClicked: root.login()
+                background: Rectangle {
+                    radius: 4
+                    color: root.fieldColor
+                    border.width: passwordField.activeFocus ? 2 : 1
+                    border.color: passwordField.activeFocus ? root.focusBorderColor : root.fieldBorderColor
+                }
             }
 
             Label {
@@ -100,6 +449,7 @@ Rectangle {
                 visible: text.length > 0
                 color: "#ff8e8e"
                 wrapMode: Text.Wrap
+                font.pixelSize: 13
             }
         }
     }
