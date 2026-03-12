@@ -15,7 +15,7 @@ Rectangle {
     readonly property string backgroundPath: config.stringValue("Background")
 
     function login() {
-        sddm.login(userField.text, passwordField.text, sessionModel.lastIndex)
+        sddm.login(userCombo.currentText || "", passwordField.text, sessionModel.lastIndex)
     }
 
     function paletteColor(value, fallback) {
@@ -68,13 +68,12 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
             }
 
-            TextField {
-                id: userField
+            ComboBox {
+                id: userCombo
                 Layout.fillWidth: true
-                placeholderText: "Username"
-                text: userModel.lastUser || ""
-                color: root.paletteColor(root.textColor, "#f5f1e8")
-                selectByMouse: true
+                model: userModel
+                textRole: "name"
+                currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
             }
 
             TextField {
@@ -97,7 +96,7 @@ Rectangle {
 
             Label {
                 Layout.fillWidth: true
-                text: sddm.errorMessage
+                text: sddm.errorMessage || ""
                 visible: text.length > 0
                 color: "#ff8e8e"
                 wrapMode: Text.Wrap
