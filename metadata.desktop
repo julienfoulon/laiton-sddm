@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Moriarty
+Description=Minimal SDDM theme for the Moriarty laptop
+Author=Julien
+Copyright=(c) 2026 Julien
+License=CC-BY-SA-4.0
+Type=sddm-theme
+Version=0.1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-API=2.0
