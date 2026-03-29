@@ -1,6 +1,8 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
+import SddmComponents 2.0 as SDDM
+import "components"
 
 Rectangle {
     id: root
@@ -20,9 +22,12 @@ Rectangle {
     readonly property color focusBorderColor: accentColor
     readonly property color buttonTextColor: "#16110c"
     readonly property color shadowColor: Qt.rgba(0, 0, 0, 0.36)
+    property date currentDateTime: new Date()
+    property bool passwordVisible: false
 
     function login() {
-        sddm.login(userCombo.currentValue || "", passwordField.text, sessionModel.lastIndex)
+        root.passwordVisible = false
+        sddm.login(userCombo.currentText || "", passwordField.text, sessionModel.lastIndex)
     }
 
     function paletteColor(value, fallback) {
@@ -39,9 +44,50 @@ Rectangle {
         return userName.charAt(0).toUpperCase() + userName.slice(1)
     }
 
+    function selectedUserDisplayName() {
+        if (userCombo.currentIndex < 0) {
+            return ""
+        }
+
+        if (userModel.get) {
+            var entry = userModel.get(userCombo.currentIndex)
+            return root.displayUserName(entry ? entry.realName : "", userCombo.currentText)
+        }
+
+        return root.displayUserName("", userCombo.currentText)
+    }
+
+    function hasKeyboardLayouts() {
+        return keyboard.layouts && keyboard.layouts.length && keyboard.layouts.length > 0
+    }
+
+    component FooterActionButton: Item {
+        implicitWidth: 72
+        implicitHeight: 72
+        property string iconSource: ""
+        property bool hovered: false
+
+        Image {
+            anchors.centerIn: parent
+            width: 34
+            height: 34
+            source: parent.iconSource
+            fillMode: Image.PreserveAspectFit
+            opacity: parent.hovered ? 1.0 : 0.5
+        }
+    }
+
     FontLoader {
         id: rygaFont
         source: "assets/fonts/RygaRegular.ttf"
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: root.currentDateTime = new Date()
     }
 
     Image {
@@ -288,7 +334,7 @@ Rectangle {
 
             Label {
                 Layout.fillWidth: true
-                text: "Moriarty"
+                text: sddm.hostname || "localhost"
                 color: root.paletteColor(root.textColor, "#f5f1e8")
                 font.family: rygaFont.name
                 font.pixelSize: 82
@@ -298,11 +344,11 @@ Rectangle {
 
             Label {
                 Layout.fillWidth: true
-                text: "GRAND LOGIN"
+                text: "AUTHENTICATION"
                 color: root.mutedTextColor
-                font.pixelSize: 12
-                font.bold: true
-                font.letterSpacing: 3
+                font.pixelSize: 14
+                font.letterSpacing: 1.2
+                font.capitalization: Font.SmallCaps
                 horizontalAlignment: Text.AlignHCenter
             }
 
@@ -339,12 +385,13 @@ Rectangle {
                 id: userCombo
                 Layout.fillWidth: true
                 model: userModel
-                textRole: "realName"
-                valueRole: "name"
+                textRole: "name"
                 currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
                 displayText: currentIndex >= 0
-                    ? root.displayUserName(currentText, currentValue)
+                    ? root.selectedUserDisplayName()
                     : ""
+
+                onCurrentIndexChanged: root.passwordVisible = false
 
                 delegate: ItemDelegate {
                     width: userCombo.width
@@ -363,12 +410,13 @@ Rectangle {
                 }
 
                 contentItem: Text {
-                    leftPadding: 16
+                    leftPadding: 44
                     rightPadding: 44
                     text: userCombo.displayText
                     color: root.paletteColor(root.textColor, "#f5f1e8")
                     font.family: rygaFont.name
                     font.pixelSize: 64
+                    horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
 
@@ -398,41 +446,31 @@ Rectangle {
                 }
 
                 implicitHeight: 96
-
-                popup: Popup {
-                    y: userCombo.height + 8
-                    width: userCombo.width
-                    padding: 8
-                    implicitHeight: contentItem.implicitHeight + 16
-                    background: Rectangle {
-                        radius: 4
-                        color: "#11161a"
-                        border.width: 1
-                        border.color: root.fieldBorderColor
-                    }
-                    contentItem: ListView {
-                        clip: true
-                        implicitHeight: contentHeight
-                        model: userCombo.popup.visible ? userCombo.delegateModel : null
-                        currentIndex: userCombo.highlightedIndex
-                    }
-                }
             }
 
             TextField {
                 id: passwordField
                 Layout.fillWidth: true
-                placeholderText: "Password"
-                echoMode: TextInput.Password
+                placeholderText: ""
+                echoMode: root.passwordVisible ? TextInput.Normal : TextInput.Password
+                passwordCharacter: "◇"
                 color: root.paletteColor(root.textColor, "#f5f1e8")
                 selectByMouse: true
                 focus: true
-                font.pixelSize: 15
+                font.pixelSize: 24
+                font.bold: true
+                horizontalAlignment: TextInput.AlignHCenter
+                verticalAlignment: TextInput.AlignVCenter
                 leftPadding: 16
-                rightPadding: 16
+                rightPadding: 58
                 topPadding: 14
                 bottomPadding: 14
-                placeholderTextColor: root.mutedTextColor
+                placeholderTextColor: Qt.rgba(0.76, 0.67, 0.48, 0.32)
+                cursorDelegate: Rectangle {
+                    width: 2
+                    color: root.accentColor
+                    visible: passwordField.activeFocus
+                }
                 onAccepted: root.login()
 
                 background: Rectangle {
@@ -441,6 +479,61 @@ Rectangle {
                     border.width: passwordField.activeFocus ? 2 : 1
                     border.color: passwordField.activeFocus ? root.focusBorderColor : root.fieldBorderColor
                 }
+
+                Button {
+                    id: passwordVisibilityButton
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 42
+                    height: 32
+                    focusPolicy: Qt.NoFocus
+
+                    background: Rectangle {
+                        radius: 2
+                        color: passwordVisibilityMouse.containsMouse ? Qt.rgba(0.84, 0.68, 0.39, 0.10) : "transparent"
+                        border.width: 1
+                        border.color: Qt.rgba(0.84, 0.68, 0.39, passwordVisibilityMouse.containsMouse ? 0.30 : 0.12)
+                    }
+
+                    contentItem: Text {
+                        text: root.passwordVisible ? "HIDE" : "SHOW"
+                        color: Qt.rgba(0.84, 0.68, 0.39, passwordVisibilityMouse.containsMouse ? 0.92 : 0.72)
+                        font.pixelSize: 10
+                        font.capitalization: Font.SmallCaps
+                        font.letterSpacing: 1.2
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    MouseArea {
+                        id: passwordVisibilityMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.passwordVisible = !root.passwordVisible
+                    }
+                }
+            }
+
+            Connections {
+                target: sddm
+
+                function onLoginFailed() {
+                    root.passwordVisible = false
+                }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: keyboard.capsLock || keyboard.numLock
+                text: keyboard.capsLock && keyboard.numLock
+                    ? "Caps Lock and Num Lock are active"
+                    : (keyboard.capsLock ? "Caps Lock is active" : "Num Lock is active")
+                color: root.mutedTextColor
+                font.pixelSize: 13
+                font.capitalization: Font.SmallCaps
+                horizontalAlignment: Text.AlignHCenter
             }
 
             Label {
@@ -450,6 +543,215 @@ Rectangle {
                 color: "#ff8e8e"
                 wrapMode: Text.Wrap
                 font.pixelSize: 13
+            }
+        }
+    }
+
+    RowLayout {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 46
+        spacing: 10
+
+        Rectangle {
+            Layout.alignment: Qt.AlignVCenter
+            width: 240
+            height: 1
+            color: Qt.rgba(0.84, 0.68, 0.39, 0.22)
+        }
+
+        FooterActionButton {
+            id: powerButton
+            iconSource: "assets/icons/power.svg"
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onEntered: powerButton.hovered = true
+                onExited: powerButton.hovered = false
+                onClicked: sddm.powerOff()
+            }
+        }
+
+        FooterActionButton {
+            id: rebootButton
+            iconSource: "assets/icons/reboot.svg"
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onEntered: rebootButton.hovered = true
+                onExited: rebootButton.hovered = false
+                onClicked: sddm.reboot()
+            }
+        }
+
+        Rectangle {
+            Layout.alignment: Qt.AlignVCenter
+            width: 240
+            height: 1
+            color: Qt.rgba(0.84, 0.68, 0.39, 0.22)
+        }
+    }
+
+    Item {
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 56
+        anchors.bottomMargin: 52
+        width: 190
+        height: 52
+        visible: root.hasKeyboardLayouts()
+
+        Rectangle {
+            anchors.fill: parent
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(0.84, 0.68, 0.39, 0.18)
+            radius: 4
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 8
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(0.84, 0.68, 0.39, 0.10)
+            radius: 2
+        }
+
+        Text {
+            anchors.left: parent.left
+            anchors.leftMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            text: "LAYOUT"
+            color: Qt.rgba(0.84, 0.68, 0.39, 0.55)
+            font.pixelSize: 11
+            font.letterSpacing: 1.4
+            font.capitalization: Font.SmallCaps
+        }
+
+        Component {
+            id: layoutRowDelegate
+
+            Rectangle {
+                color: "transparent"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: modelItem && modelItem.modelData && modelItem.modelData.shortName ? modelItem.modelData.shortName.toUpperCase() : ""
+                    color: root.paletteColor(root.textColor, "#f5f1e8")
+                    font.pixelSize: 13
+                    font.capitalization: Font.SmallCaps
+                    font.letterSpacing: 1
+                }
+            }
+        }
+
+        SDDM.LayoutBox {
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: 78
+            height: 30
+            color: root.fieldColor
+            borderColor: root.fieldBorderColor
+            focusColor: root.focusBorderColor
+            hoverColor: Qt.rgba(0.84, 0.68, 0.39, 0.12)
+            menuColor: root.fieldColor
+            textColor: root.paletteColor(root.textColor, "#f5f1e8")
+            arrowColor: Qt.rgba(0.84, 0.68, 0.39, 0.70)
+            arrowIcon: ""
+            font.pixelSize: 13
+            font.capitalization: Font.SmallCaps
+            font.letterSpacing: 1
+            rowDelegate: layoutRowDelegate
+        }
+    }
+
+    Column {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: 46
+        anchors.rightMargin: 56
+        spacing: 6
+
+        Item {
+            anchors.right: parent.right
+            width: 190
+            height: 14
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                width: 74
+                height: 1
+                color: Qt.rgba(0.84, 0.68, 0.39, 0.24)
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 10
+                height: 10
+                rotation: 45
+                color: root.accentColor
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                width: 74
+                height: 1
+                color: Qt.rgba(0.84, 0.68, 0.39, 0.24)
+            }
+        }
+
+        Label {
+            text: Qt.formatTime(root.currentDateTime, "HH:mm")
+            color: Qt.rgba(0.84, 0.68, 0.39, 0.72)
+            font.family: rygaFont.name
+            font.pixelSize: 44
+            horizontalAlignment: Text.AlignRight
+        }
+
+        Label {
+            text: Qt.formatDate(root.currentDateTime, "dddd d MMMM")
+            color: root.mutedTextColor
+            font.pixelSize: 14
+            font.letterSpacing: 1.2
+            font.capitalization: Font.SmallCaps
+            horizontalAlignment: Text.AlignRight
+        }
+
+        Item {
+            anchors.right: parent.right
+            width: 190
+            height: 14
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                width: 74
+                height: 1
+                color: Qt.rgba(0.84, 0.68, 0.39, 0.24)
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 10
+                height: 10
+                rotation: 45
+                color: root.accentColor
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                width: 74
+                height: 1
+                color: Qt.rgba(0.84, 0.68, 0.39, 0.24)
             }
         }
     }

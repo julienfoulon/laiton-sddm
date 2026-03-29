@@ -1,11 +1,12 @@
 [SddmGreeterTheme]
-Name=Moriarty
-Description=Minimal SDDM theme for the Moriarty laptop
-Author=Julien
-Copyright=(c) 2026 Julien
+Name=Laiton SDDM
+Description=Art Deco inspired SDDM theme for the Moriarty laptop
+Author=Julien Foulon
+Copyright=(c) 2026 Julien Foulon
 License=CC-BY-SA-4.0
 Type=sddm-theme
 Version=0.1.0
 MainScript=Main.qml
 ConfigFile=theme.conf
 Theme-API=2.0
+QtVersion=6
